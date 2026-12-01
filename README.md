@@ -37,7 +37,7 @@ We build, improve and fix our plugins with heavy use of AI, so issues usually ge
 - **Device ID**: `getAppsFlyerUID()` returns the AppsFlyer install ID.
 - **Platforms**: iOS and Android. Uses the official AppsFlyer SDKs. No web implementation.
 
-AppsFlyer attribution and deep-linking support for Capacitor 8 apps, packaged in Capgo's plugin layout with CocoaPods and Swift Package Manager support.
+AppsFlyer attribution and deep-linking support for Capacitor 9 apps, packaged in Capgo's plugin layout with CocoaPods and Swift Package Manager support.
 
 This package is based on the official AppsFlyer Capacitor plugin and the Capacitor 8 / SPM update work from [AppsFlyerSDK/appsflyer-capacitor-plugin#185](https://github.com/AppsFlyerSDK/appsflyer-capacitor-plugin/pull/185).
 
@@ -51,9 +51,27 @@ The most complete doc is available here: https://capgo.app/docs/plugins/appsflye
 
 | Plugin version | Capacitor compatibility | Maintained |
 | -------------- | ----------------------- | ---------- |
-| v8.*.*         | v8.*.*                  | ✅         |
+| v9.*.* | v9.*.* | ✅ |
+| v8.*.* | v8.*.* | On demand |
 
 > **Note:** The major version of this plugin follows the major version of Capacitor. Use the version that matches your Capacitor installation.
+
+## Migrating from v8 to v9
+
+v9 of `@capgo/capacitor-appsflyer` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
+
+```bash
+npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-appsflyer@^9.0.0
+npx cap sync
+```
+
+Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
+
+APIs that were deprecated in v8 are removed in v9:
+
+- `setSharingFilter()` and `setSharingFilterForAllPartners()`: use `setSharingFilterForPartners()`.
+- `validateAndLogInAppPurchaseAndroid()` and `validateAndLogInAppPurchaseIos()`: use `validateAndLogInAppPurchaseV2()`.
+- `setConsentData()`: use `setConsentDataV2()`.
 
 ## Install
 
@@ -119,8 +137,6 @@ Call `initSDK()` as early as possible during app startup. Use `manualStart: true
 * [`appendParametersToDeepLinkingURL(...)`](#appendparameterstodeeplinkingurl)
 * [`setResolveDeepLinkURLs(...)`](#setresolvedeeplinkurls)
 * [`addPushNotificationDeepLinkPath(...)`](#addpushnotificationdeeplinkpath)
-* [`setSharingFilter(...)`](#setsharingfilter)
-* [`setSharingFilterForAllPartners()`](#setsharingfilterforallpartners)
 * [`setSharingFilterForPartners(...)`](#setsharingfilterforpartners)
 * [`setAdditionalData(...)`](#setadditionaldata)
 * [`getAppsFlyerUID()`](#getappsflyeruid)
@@ -131,8 +147,6 @@ Call `initSDK()` as early as possible during app startup. Use `manualStart: true
 * [`disableCollectASA(...)`](#disablecollectasa)
 * [`setHost(...)`](#sethost)
 * [`generateInviteLink(...)`](#generateinvitelink)
-* [`validateAndLogInAppPurchaseAndroid(...)`](#validateandloginapppurchaseandroid)
-* [`validateAndLogInAppPurchaseIos(...)`](#validateandloginapppurchaseios)
 * [`getSdkVersion()`](#getsdkversion)
 * [`enableFacebookDeferredApplinks(...)`](#enablefacebookdeferredapplinks)
 * [`sendPushNotificationData(...)`](#sendpushnotificationdata)
@@ -145,7 +159,6 @@ Call `initSDK()` as early as possible during app startup. Use `manualStart: true
 * [`logInvite(...)`](#loginvite)
 * [`setDisableNetworkData(...)`](#setdisablenetworkdata)
 * [`enableTCFDataCollection(...)`](#enabletcfdatacollection)
-* [`setConsentData(...)`](#setconsentdata)
 * [`logAdRevenue(...)`](#logadrevenue)
 * [`setConsentDataV2(...)`](#setconsentdatav2)
 * [`isSDKStarted()`](#issdkstarted)
@@ -381,32 +394,6 @@ Configures how the SDK extracts deep link values from push notification payloads
 --------------------
 
 
-### setSharingFilter(...)
-
-```typescript
-setSharingFilter(filters: AFFilters) => Promise<void>
-```
-
-Stops events from propagating to the specified AppsFlyer partners.
-
-| Param         | Type                                            |
-| ------------- | ----------------------------------------------- |
-| **`filters`** | <code><a href="#affilters">AFFilters</a></code> |
-
---------------------
-
-
-### setSharingFilterForAllPartners()
-
-```typescript
-setSharingFilterForAllPartners() => Promise<void>
-```
-
-Stops events from propagating to all AppsFlyer partners. Overwrites setSharingFilter.
-
---------------------
-
-
 ### setSharingFilterForPartners(...)
 
 ```typescript
@@ -556,38 +543,6 @@ Allowing your existing users to invite their friends and contacts as new users t
 | **`params`** | <code><a href="#aflinkgenerator">AFLinkGenerator</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#aflink">AFLink</a>&gt;</code>
-
---------------------
-
-
-### validateAndLogInAppPurchaseAndroid(...)
-
-```typescript
-validateAndLogInAppPurchaseAndroid(purchaseData: AFAndroidInAppPurchase) => Promise<AFRes>
-```
-
-API for server verification of in-app purchases. An af_purchase event with the relevant values will be automatically logged if the validation is successful.
-
-| Param              | Type                                                                      |
-| ------------------ | ------------------------------------------------------------------------- |
-| **`purchaseData`** | <code><a href="#afandroidinapppurchase">AFAndroidInAppPurchase</a></code> |
-
-**Returns:** <code>Promise&lt;<a href="#afres">AFRes</a>&gt;</code>
-
---------------------
-
-
-### validateAndLogInAppPurchaseIos(...)
-
-```typescript
-validateAndLogInAppPurchaseIos(purchaseData: AFIosInAppPurchase) => Promise<AFRes>
-```
-
-| Param              | Type                                                              |
-| ------------------ | ----------------------------------------------------------------- |
-| **`purchaseData`** | <code><a href="#afiosinapppurchase">AFIosInAppPurchase</a></code> |
-
-**Returns:** <code>Promise&lt;<a href="#afres">AFRes</a>&gt;</code>
 
 --------------------
 
@@ -784,22 +739,6 @@ Flag value will be persisted between app sessions.
 | Param                               | Type                                                                            |
 | ----------------------------------- | ------------------------------------------------------------------------------- |
 | **`shouldEnableTCFDataCollection`** | <code><a href="#afenabletcfdatacollection">AFEnableTCFDataCollection</a></code> |
-
---------------------
-
-
-### setConsentData(...)
-
-```typescript
-setConsentData(data: AFConsentData) => Promise<void>
-```
-
-Use to set user consent data manualy.
-if your app doesn't use a CMP compatible with TCF v2.2, use the following method to manualy provide the consent data directly to the SDK.
-
-| Param      | Type                                                    | Description                |
-| ---------- | ------------------------------------------------------- | -------------------------- |
-| **`data`** | <code><a href="#afconsentdata">AFConsentData</a></code> | : AppsFlyerConsent object. |
 
 --------------------
 
@@ -1102,25 +1041,6 @@ An af_purchase event with the relevant values will be automatically logged if th
 | **`addParameters`**      | <code><a href="#stringmap">StringMap</a></code> |
 
 
-#### AFAndroidInAppPurchase
-
-| Prop               | Type                |
-| ------------------ | ------------------- |
-| **`publicKey`**    | <code>string</code> |
-| **`signature`**    | <code>string</code> |
-| **`purchaseData`** | <code>string</code> |
-| **`price`**        | <code>string</code> |
-
-
-#### AFIosInAppPurchase
-
-| Prop                | Type                |
-| ------------------- | ------------------- |
-| **`inAppPurchase`** | <code>string</code> |
-| **`price`**         | <code>string</code> |
-| **`transactionId`** | <code>string</code> |
-
-
 #### AFFbDAL
 
 | Prop                    | Type                 |
@@ -1195,22 +1115,6 @@ An af_purchase event with the relevant values will be automatically logged if th
 | Prop                                | Type                 |
 | ----------------------------------- | -------------------- |
 | **`shouldEnableTCFDataCollection`** | <code>boolean</code> |
-
-
-#### AFConsentData
-
-| Prop       | Type                                                            |
-| ---------- | --------------------------------------------------------------- |
-| **`data`** | <code><a href="#iappsflyerconsent">IAppsFlyerConsent</a></code> |
-
-
-#### IAppsFlyerConsent
-
-| Prop                                  | Type                 |
-| ------------------------------------- | -------------------- |
-| **`isUserSubjectToGDPR`**             | <code>boolean</code> |
-| **`hasConsentForDataUsage`**          | <code>boolean</code> |
-| **`hasConsentForAdsPersonalization`** | <code>boolean</code> |
 
 
 #### AFAdRevenueData

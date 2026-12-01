@@ -210,24 +210,6 @@ class AppsFlyerPlugin : Plugin() {
         }
     }
 
-    @Deprecated("Use setSharingFilterForPartners")
-    @PluginMethod(returnType = PluginMethod.RETURN_NONE)
-    fun setSharingFilter(call: PluginCall) {
-        val arr = call.getArray(AF_FILTERS)
-        if (arr != null && arr.length() > 0) {
-            val filters = arr.toList<String>().toTypedArray()
-            AppsFlyerLib.getInstance().setSharingFilter(*filters)
-        } else {
-            AppsFlyerLib.getInstance().setSharingFilter("")
-        }
-    }
-
-    @Deprecated("Use setSharingFilterForPartners")
-    @PluginMethod(returnType = PluginMethod.RETURN_NONE)
-    fun setSharingFilterForAllPartners(call: PluginCall) {
-        AppsFlyerLib.getInstance().setSharingFilterForAllPartners()
-    }
-
     @PluginMethod(returnType = PluginMethod.RETURN_NONE)
     fun setSharingFilterForPartners(call: PluginCall) {
         val filters = call.getArray(AF_FILTERS)?.run {
@@ -397,53 +379,6 @@ class AppsFlyerPlugin : Plugin() {
         }
 
         linkGenerator.generateLink(context, listener)
-    }
-
-    @Deprecated("Use validateAndLogInAppPurchaseV2 instead")
-    @PluginMethod
-    fun validateAndLogInAppPurchaseAndroid(call: PluginCall) {
-        val currency = call.getString(AF_CURRENCY)
-        val publicKey = call.getString(AF_PUBLIC_KEY)
-        val signature = call.getString(AF_SIGNATURE)
-        val purchaseData = call.getString(AF_PURCHASE_DATA)
-        val price = call.getString(AF_PRICE)
-        val additionalParameters =
-            AFHelpers.jsonToStringMap(call.getObject(AF_ADDITIONAL_PARAMETERS))
-        if (currency != null && publicKey != null && signature != null && purchaseData != null) {
-            AppsFlyerLib.getInstance().apply {
-                registerValidatorListener(
-                    context,
-                    object : AppsFlyerInAppPurchaseValidatorListener {
-                        override fun onValidateInApp() {
-                            val ret = JSObject()
-                            ret.put("res", "ok")
-                            call.resolve(ret)
-                        }
-
-                        override fun onValidateInAppFailure(p0: String?) {
-                            call.reject(p0)
-                        }
-                    })
-
-                validateAndLogInAppPurchase(
-                    context,
-                    publicKey,
-                    signature,
-                    purchaseData,
-                    price,
-                    currency,
-                    additionalParameters
-                )
-            }
-        } else {
-            call.reject("Missing some fields")
-        }
-    }
-
-    @Deprecated("Use validateAndLogInAppPurchaseV2 instead")
-    @PluginMethod
-    fun validateAndLogInAppPurchaseIos(call: PluginCall) {
-        call.unavailable()
     }
 
     @PluginMethod
@@ -661,27 +596,6 @@ class AppsFlyerPlugin : Plugin() {
         } else {
             call.reject("Missing boolean value $AF_ENABLE_TCF_DATA_COLLECTION")
         }
-    }
-
-    @Deprecated("Please use setConsentDataV2 instead, which includes improved handling for GDPR and data privacy.")
-    @PluginMethod(returnType = PluginMethod.RETURN_NONE)
-    fun setConsentData(call: PluginCall) {
-        val consentData = call.getObject("data") ?: return call.reject("Missing consent data")
-
-        val isUserSubjectToGDPR = consentData.optBoolean(AF_IS_SUBJECTED_TO_GDPR)
-        val hasConsentForDataUsage = consentData.optBoolean(AF_CONSENT_FOR_DATA_USAGE)
-        val hasConsentForAdsPersonalization =
-            consentData.optBoolean(AF_CONSENT_FOR_ADS_PERSONALIZATION)
-
-        val consentObject = if (isUserSubjectToGDPR) {
-            AppsFlyerConsent.forGDPRUser(hasConsentForDataUsage, hasConsentForAdsPersonalization)
-        } else {
-            AppsFlyerConsent.forNonGDPRUser()
-        }
-
-        AppsFlyerLib.getInstance().setConsentData(consentObject)
-
-        call.resolve()
     }
 
     @PluginMethod(returnType = PluginMethod.RETURN_NONE)

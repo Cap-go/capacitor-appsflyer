@@ -2,7 +2,6 @@ import type { PluginListenerHandle } from '@capacitor/core';
 
 import type { AFConstants } from './Appsflyer_constants';
 import type {
-  AFAndroidInAppPurchase,
   AFAnonymizeUser,
   AFAppendToDeepLink,
   AFCuid,
@@ -14,7 +13,6 @@ import type {
   AFFilters,
   AFHost,
   AFInit,
-  AFIosInAppPurchase,
   AFIsStopped,
   AFLink,
   AFLinkGenerator,
@@ -39,7 +37,6 @@ import type {
   AFLogInvite,
   AFPurchaseDetailsV2,
   AFEnableTCFDataCollection,
-  AFConsentData,
   AFAdRevenueData,
   AFConsentOptions,
   AFIsStarted,
@@ -125,18 +122,6 @@ export interface AppsFlyerPlugin {
 
   /**
    * Stops events from propagating to the specified AppsFlyer partners.
-   * @deprecated deprecated since 6.4.0. Use setSharingFilterForPartners instead
-   */
-  setSharingFilter(filters: AFFilters): Promise<void>;
-
-  /**
-   * Stops events from propagating to all AppsFlyer partners. Overwrites setSharingFilter.
-   *  @deprecated deprecated since 6.4.0. Use setSharingFilterForPartners instead
-   */
-  setSharingFilterForAllPartners(): Promise<void>;
-
-  /**
-   * Stops events from propagating to the specified AppsFlyer partners.
    */
   setSharingFilterForPartners(filters: AFFilters): Promise<void>;
 
@@ -186,17 +171,6 @@ export interface AppsFlyerPlugin {
    *  Allowing your existing users to invite their friends and contacts as new users to your app
    */
   generateInviteLink(params: AFLinkGenerator): Promise<AFLink>;
-
-  /**
-   * API for server verification of in-app purchases. An af_purchase event with the relevant values will be automatically logged if the validation is successful.
-   * @deprecated deprecated since 6.17.7.
-   */
-  validateAndLogInAppPurchaseAndroid(purchaseData: AFAndroidInAppPurchase): Promise<AFRes>;
-
-  /**
-   * @deprecated deprecated since 6.17.7.
-   */
-  validateAndLogInAppPurchaseIos(purchaseData: AFIosInAppPurchase): Promise<AFRes>;
 
   /**
    * Get the AppsFlyer SDK version used in app.
@@ -264,14 +238,6 @@ export interface AppsFlyerPlugin {
    * Flag value will be persisted between app sessions.
    */
   enableTCFDataCollection(shouldEnableTCFDataCollection: AFEnableTCFDataCollection): Promise<void>;
-
-  /**
-   * Use to set user consent data manualy.
-   * if your app doesn't use a CMP compatible with TCF v2.2, use the following method to manualy provide the consent data directly to the SDK.
-   * @param  data: AppsFlyerConsent object.
-   * @deprecated deprecated since 6.16.2. Use `setConsentDataV2` instead
-   */
-  setConsentData(data: AFConsentData): Promise<void>;
 
   /**
    * By attributing ad revenue, app owners gain the complete view of user LTV and campaign ROI.
