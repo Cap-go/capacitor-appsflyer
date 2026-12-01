@@ -20,8 +20,6 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "appendParametersToDeepLinkingURL", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "setResolveDeepLinkURLs", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "addPushNotificationDeepLinkPath", returnType: CAPPluginReturnNone),
-        CAPPluginMethod(name: "setSharingFilter", returnType: CAPPluginReturnNone),
-        CAPPluginMethod(name: "setSharingFilterForAllPartners", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "setSharingFilterForPartners", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "setAdditionalData", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "getAppsFlyerUID", returnType: CAPPluginReturnPromise),
@@ -32,8 +30,6 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "disableCollectASA", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "setHost", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "generateInviteLink", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "validateAndLogInAppPurchaseAndroid", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "validateAndLogInAppPurchaseIos", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getSdkVersion", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableFacebookDeferredApplinks", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sendPushNotificationData", returnType: CAPPluginReturnNone),
@@ -46,7 +42,6 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "logInvite", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setDisableNetworkData", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "enableTCFDataCollection", returnType: CAPPluginReturnNone),
-        CAPPluginMethod(name: "setConsentData", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "logAdRevenue", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "setConsentDataV2", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "isSDKStarted", returnType: CAPPluginReturnPromise),
@@ -393,20 +388,7 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         
     }
     
-    @available(*, deprecated, message: "Use setSharingFilterForPartners")
-    @objc func setSharingFilter(_ call: CAPPluginCall){
-        let filters = call.getArray(AppsFlyerConstants.AF_FILTERS , String.self)
-        
-        AppsFlyerLib.shared().sharingFilter = filters
-        
-    }
     
-    @available(*, deprecated, message: "Use setSharingFilterForPartners")
-    @objc func setSharingFilterForAllPartners(_ call: CAPPluginCall){
-        
-        AppsFlyerLib.shared().setSharingFilterForAllPartners()
-        
-    }
     
     @objc func setSharingFilterForPartners(_ call: CAPPluginCall){
         guard let filters = call.getArray(AppsFlyerConstants.AF_FILTERS , String.self) else{
@@ -447,30 +429,6 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
             .enableTCFDataCollection(shouldEnableTCFDataCollection)
     }
     
-    @objc func setConsentData(_ call: CAPPluginCall) {
-        guard let consentData = call.getObject("data") else {
-            call.reject("Consent data is missing")
-            return
-        }
-        
-        let isUserSubjectToGDPR = consentData[AppsFlyerConstants.AF_IS_SUBJECTED_TO_DGPR] as? Bool ?? false
-        let hasConsentForDataUsage = consentData[AppsFlyerConstants.AF_CONSENT_FOR_DATA_USAGE] as? Bool ?? false
-        let hasConsentForAdsPersonalization = consentData[AppsFlyerConstants.AF_CONSENT_FOR_ADS_PERSONALIZATION] as? Bool ?? false
-        
-        let consentObject: AppsFlyerConsent
-        if isUserSubjectToGDPR {
-            consentObject = AppsFlyerConsent(
-                forGDPRUserWithHasConsentForDataUsage: hasConsentForDataUsage,
-                hasConsentForAdsPersonalization: hasConsentForAdsPersonalization
-            )
-        } else {
-            consentObject = AppsFlyerConsent(nonGDPRUser: ())
-        }
-        
-        AppsFlyerLib.shared().setConsentData(consentObject)
-        
-        call.resolve()
-    }
     
     @objc func setConsentDataV2(_ call: CAPPluginCall) {
         // inner helper: convert Bool? to NSNumber?
@@ -607,46 +565,7 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         )
         
     }
-    @available(*, deprecated, message: "Use validateAndLogInAppPurchaseV2 instead")
-    @objc func validateAndLogInAppPurchaseAndroid(_ call: CAPPluginCall){
-        call.unavailable()
-    }
     
-    @available(*, deprecated, message: "Use validateAndLogInAppPurchaseV2 instead")
-    @objc func validateAndLogInAppPurchaseIos(_ call: CAPPluginCall){
-        let currency = call.getString(AppsFlyerConstants.AF_CURRENCY)
-        let price = call.getString(AppsFlyerConstants.AF_PRICE)
-        let _inAppPurchase = call.getString(
-            AppsFlyerConstants.AF_IN_APP_PURCHASE
-        )
-        let transactionId = call.getString(AppsFlyerConstants.AF_TRANSACTION_ID)
-        let additionalParameters = call.getObject(AppsFlyerConstants.AF_ADDITIONAL_PARAMETERS) ?? [:]
-        
-        if currency != nil && price != nil && _inAppPurchase != nil && transactionId != nil && currency != nil   {
-            AppsFlyerLib.shared().validateAndLog(
-                inAppPurchase: _inAppPurchase,
-                price: price,
-                currency: currency,
-                transactionId: transactionId,
-                additionalParameters: additionalParameters,
-                success: {result in
-                    call.resolve(["res":result])
-                },
-                failure: { error, result in
-                    guard let emptyInApp = result as? [String:Any]
-                    else
-                    {
-                        call.reject((error)?.localizedDescription ?? "error" )
-                        return
-                    }
-                    call.reject((error)?.localizedDescription ?? "error" , emptyInApp.jsonStringRepresentation)
-                })
-        }else{
-            call.reject("Missing some fields")
-        }
-        
-        
-    }
     
     @objc func getSdkVersion(_ call: CAPPluginCall){
         
