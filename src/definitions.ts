@@ -279,4 +279,12 @@ export interface AppsFlyerPlugin {
    * @returns Promise that resolves with validation result
    */
   validateAndLogInAppPurchaseV2(data: AFPurchaseDetailsV2): Promise<{ [key: string]: any }>;
+
+  /**
+   * Get the native Capacitor plugin version.
+   *
+   * @returns Promise that resolves with the plugin version
+   * @since 9.0.0
+   */
+  getPluginVersion(): Promise<{ version: string }>;
 }

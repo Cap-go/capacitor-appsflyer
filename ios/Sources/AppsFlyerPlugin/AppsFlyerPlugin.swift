@@ -47,9 +47,11 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "isSDKStarted", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isSDKStopped", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "disableAppSetId", returnType: CAPPluginReturnNone),
-        CAPPluginMethod(name: "validateAndLogInAppPurchaseV2", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "validateAndLogInAppPurchaseV2", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPluginVersion", returnType: CAPPluginReturnPromise)
     ]
 
+    private let pluginVersion: String = "9.0.0"
     private let APPSFLYER_PLUGIN_VERSION = "8.0.0"
     private var conversion = true
     private var oaoa = true
@@ -570,6 +572,10 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func getSdkVersion(_ call: CAPPluginCall){
         
         call.resolve(["res": AppsFlyerLib.shared().getSDKVersion()])
+    }
+
+    @objc func getPluginVersion(_ call: CAPPluginCall) {
+        call.resolve(["version": self.pluginVersion])
     }
     
     @objc func enableFacebookDeferredApplinks(_ call: CAPPluginCall){

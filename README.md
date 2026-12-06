@@ -165,6 +165,7 @@ Call `initSDK()` as early as possible during app startup. Use `manualStart: true
 * [`isSDKStopped()`](#issdkstopped)
 * [`disableAppSetId()`](#disableappsetid)
 * [`validateAndLogInAppPurchaseV2(...)`](#validateandloginapppurchasev2)
+* [`getPluginVersion()`](#getpluginversion)
 * [Interfaces](#interfaces)
 * [Enums](#enums)
 
@@ -829,6 +830,21 @@ An af_purchase event with the relevant values will be automatically logged if th
 | **`data`** | <code><a href="#afpurchasedetailsv2">AFPurchaseDetailsV2</a></code> | - Object containing purchaseDetails and optional additionalParameters |
 
 **Returns:** <code>Promise&lt;{ [key: string]: any; }&gt;</code>
+
+--------------------
+
+
+### getPluginVersion()
+
+```typescript
+getPluginVersion() => Promise<{ version: string; }>
+```
+
+Get the native Capacitor plugin version.
+
+**Returns:** <code>Promise&lt;{ version: string; }&gt;</code>
+
+**Since:** 9.0.0
 
 --------------------
 
