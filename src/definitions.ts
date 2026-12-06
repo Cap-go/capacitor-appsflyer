@@ -283,6 +283,9 @@ export interface AppsFlyerPlugin {
   /**
    * Get the native Capacitor plugin version.
    *
+   * On a native binary built before this method existed (9.1.0), the call rejects with
+   * code `UNIMPLEMENTED`: treat that as a plugin version older than 9.1.0.
+   *
    * @returns Promise that resolves with the plugin version
    * @since 9.1.0
    */
