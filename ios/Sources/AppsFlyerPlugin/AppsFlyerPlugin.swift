@@ -51,7 +51,7 @@ public class AppsFlyerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getPluginVersion", returnType: CAPPluginReturnPromise)
     ]
 
-    private let pluginVersion: String = "9.0.0"
+    private let pluginVersion: String = "9.1.0"
     private let APPSFLYER_PLUGIN_VERSION = "8.0.0"
     private var conversion = true
     private var oaoa = true
