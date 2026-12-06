@@ -284,7 +284,7 @@ export interface AppsFlyerPlugin {
    * Get the native Capacitor plugin version.
    *
    * @returns Promise that resolves with the plugin version
-   * @since 9.0.0
+   * @since 9.1.0
    */
   getPluginVersion(): Promise<{ version: string }>;
 }
