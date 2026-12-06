@@ -32,6 +32,7 @@ import org.json.JSONObject
     )]
 )
 class AppsFlyerPlugin : Plugin() {
+    private val pluginVersion = "9.0.0"
     private var conversion: Boolean? = null
     private var oaoa: Boolean? = null
     private var udl: Boolean? = null
@@ -467,6 +468,13 @@ class AppsFlyerPlugin : Plugin() {
             put("res", v)
         }
         call.resolve(obj)
+    }
+
+    @PluginMethod
+    fun getPluginVersion(call: PluginCall) {
+        val ret = JSObject()
+        ret.put("version", pluginVersion)
+        call.resolve(ret)
     }
 
     @PluginMethod
