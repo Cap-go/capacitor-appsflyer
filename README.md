@@ -121,6 +121,17 @@ Call `initSDK()` as early as possible during app startup. Use `manualStart: true
 
 ## API
 
+<!-- capgo-related-plugins:start -->
+## Related Capgo Plugins
+
+### Looking for a smaller, single-purpose plugin?
+
+If you only need one isolated capability from this plugin without the full feature set:
+
+- [`@capgo/capacitor-install-referrer`](https://github.com/Cap-go/capacitor-install-referrer) ([docs](https://capgo.app/docs/plugins/install-referrer/)) — Focused alternative if you only need Reading app install attribution / referrer metadata on Android (Google Play Install Referrer) and iOS (Apple AdServices). Zero-SaaS, zero-MMP native plugin (`getReferrer`) when you only need raw Play Store install referrer & Apple AdServices attribution tokens for your own backend.
+
+<!-- capgo-related-plugins:end -->
+
 <docgen-index>
 
 * [`addListener(AFConstants.CONVERSION_CALLBACK, ...)`](#addlistenerafconstantsconversion_callback-)
